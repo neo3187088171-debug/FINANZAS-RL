@@ -33,9 +33,23 @@ function doPost(e) {
   return ContentService.createTextOutput(JSON.stringify(out)).setMimeType(ContentService.MimeType.JSON);
 }
 
-// La versión anterior (dentro de Apps Script) sigue funcionando mientras tanto.
+// El enlace viejo ya no muestra la primera versión: lleva a la app nueva.
+// (Los datos y doPost no cambian; la hoja sigue siendo la misma.)
+const URL_APP_NUEVA = 'https://neo3187088171-debug.github.io/finanzas-rl';
+
 function doGet() {
-  return HtmlService.createHtmlOutputFromFile('Index')
+  const html =
+    '<!DOCTYPE html><html><head><base target="_top">' +
+    '<meta name="viewport" content="width=device-width, initial-scale=1">' +
+    '<style>body{font-family:sans-serif;text-align:center;padding:48px 20px;color:#222}' +
+    'a{display:inline-block;margin-top:16px;padding:14px 22px;background:#1a73e8;color:#fff;' +
+    'border-radius:10px;text-decoration:none;font-size:18px}</style></head><body>' +
+    '<h2>Finanzas R&amp;L cambió de lugar</h2>' +
+    '<p>Te llevamos a la app nueva…</p>' +
+    '<a href="' + URL_APP_NUEVA + '" target="_top">Abrir la app nueva</a>' +
+    '<script>window.top.location.replace(' + JSON.stringify(URL_APP_NUEVA) + ');</script>' +
+    '</body></html>';
+  return HtmlService.createHtmlOutput(html)
     .setTitle('Finanzas R&L')
     .addMetaTag('viewport', 'width=device-width, initial-scale=1, viewport-fit=cover')
     .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
