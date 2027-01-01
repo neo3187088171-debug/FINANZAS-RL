@@ -220,6 +220,7 @@ background-image:repeating-radial-gradient(circle at 92% 40%,rgba(255,255,255,.0
  .toast{bottom:calc(76px + env(safe-area-inset-bottom,0px))}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.rtbw{grid-column:1/-1}.rtb{display:flex;align-items:center;gap:8px}.rtb b{flex:1;font-size:16px}.rtb button{border:0;background:var(--soft);border-radius:9px;padding:6px 10px;font-weight:700;font-size:14px}.rpg{display:flex;align-items:center;gap:6px;font-size:13px}.rpg button{width:34px;padding:4px 0}.rpg button:disabled{opacity:.35}.freqgrid button.blk{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-weight:700;border-left-width:1px}.freqgrid button.blk span{font-size:24px}
 #freqBox h3{margin-top:0}.freqgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:12px}.freqgrid button{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--bc);border-radius:12px;padding:9px 10px;min-height:52px;text-align:left;font-weight:600;line-height:1.2}.freqgrid small{display:block;font-weight:500;font-size:12px;color:var(--mute)}
 @media(max-width:760px){.entrywrap.compacto{gap:6px}.entrywrap.compacto .amount{padding:8px 14px 9px}.entrywrap.compacto .display{font-size:42px}.entrywrap.compacto .keypad button{height:46px}.entrywrap.compacto .seg button{padding:9px 2px;font-size:14px;white-space:nowrap}.freqgrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.freqgrid button{padding:6px 5px 6px 7px;font-size:13px;overflow-wrap:anywhere}.freqgrid small{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#freqBox h3{font-size:13px;margin:0 0 4px}}
 .entrywrap{grid-template-areas:"pad side"}.pad{grid-area:pad;display:flex;flex-direction:column;gap:8px;min-width:0}.padtools{display:flex;justify-content:space-between;gap:8px}.padtools button{background:none;border:0;padding:6px 4px;font-size:14px;font-weight:700;color:var(--ink2);text-decoration:underline}#freqBox .freqgrid{margin:0}.freqgrid.espera button{opacity:.55}.favedit{grid-column:1/-1}.favedit h3{margin:14px 0 6px}.favgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.favgrid button{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--bc);border-radius:10px;padding:10px;min-height:46px;text-align:left;font-weight:600;font-size:14px}.favgrid button.on{background:var(--soft);border-color:var(--ink);border-left-color:var(--bc)}.favedit .bar{margin-top:14px}.entrywrap.editando .pad,.entrywrap.editando .side{display:none}
@@ -275,7 +276,7 @@ background-image:repeating-radial-gradient(circle at 92% 40%,rgba(255,255,255,.0
 <div class="pad" id="pad">
 <div class="seg" id="modeSeg"><button data-setmode="expense">− Gasto</button><button data-setmode="income">+ Ingreso</button><button data-setmode="loan">Préstamo</button><button data-setmode="other">Otro dinero</button></div>
 <div class="amount"><div class="amtlabel">Monto en pesos</div><div class="display" id="display">$ 0</div></div>
-<div class="padtools" id="padTools"><button type="button" data-gocats="1">Otra categoría ▾</button><button type="button" data-favedit="1">✎ Editar botones</button></div>
+<div class="padtools" id="padTools"><button type="button" data-gocats="1">Otra categoría ▾</button></div>
 <div class="keypad" id="keypad"></div>
 <div id="freqBox" hidden><div class="freqgrid" id="freq"></div></div>
 </div>
@@ -610,7 +611,18 @@ const FAVKEY='finanzas_rl_favs';let favs=load(FAVKEY,[]),editFavs=false;if(!Arra
 const validFav=k=>{const [bag,c]=String(k).split('|'),b=B.find(x=>x.id===bag);return !!b&&b.sub.includes(c)&&c!=='Otros'};
 function saveFavs(){try{localStorage.setItem(FAVKEY,JSON.stringify(favs))}catch(e){say('No se pudo guardar en este celular.')}}
 function frequent(){const mine=favs.filter(validFav).slice(0,6),rest=autoFrequent().map(x=>x.bag+'|'+x.cat).filter(k=>!mine.includes(k));return mine.concat(rest).slice(0,6).map(k=>{const [bag,c]=k.split('|');return{bag,cat:c}})}
-function drawFreq(){const exp=mode==='expense',show=exp&&!cat,list=show?frequent():[];$('freqBox').hidden=!list.length;$('padTools').hidden=!show;document.querySelector('.entrywrap').classList.toggle('compacto',exp);$('freq').classList.toggle('espera',!+digits);$('freq').innerHTML=list.map(x=>`<button data-freq="${esc(x.bag+'|'+x.cat)}" style="--bc:var(--b-${x.bag})">${esc(x.cat)}${asks(x.bag,x.cat)?' 💬':''}<small>${esc(bagName(x.bag))}</small></button>`).join('');drawFavEdit();requestAnimationFrame(fitPad)}
+let rblk='',rgirl='',rpg=0;
+const RBK=[['cas','🏠','Casa'],['nin','👧','Niñas'],['tra','🚗','Transporte'],['gus','🎉','Gustos'],['inv','📈','Inversión'],['fav','⭐','Favoritos']],RB_TRA=['Gasolina moto','Gasolina carro','Gas carro','Parqueadero carro','Parqueadero moto','Transporte','Multa','Mantenimiento vehículos'],RB_GUS=['Ropa','Peluquería','Maquillaje','Complementos gym','Gimnasio','Fechas especiales','Cumpleaños trabajo','Sexología'];
+function blockOf(bg,c){if(bg==='SOAT_TECNO')return'tra';if(bg==='RECOMPENSAS'||bg==='VIAJES')return'gus';if(bg==='INVERSIONES')return'inv';if(/^(Amelia|Victoria|Niñas)/.test(c))return'nin';if(RB_TRA.includes(c))return'tra';if(RB_GUS.includes(c))return'gus';return'cas'}
+const girlOf=c=>/^Amelia/.test(c)?'A':'V';
+function blockItems(b){return B.filter(x=>x.sub.length).flatMap(x=>catOrder(x.id).filter(c=>blockOf(x.id,c)===b).map(c=>({bag:x.id,cat:c})))}
+function freqTile(x){return `<button data-freq="${esc(x.bag+'|'+x.cat)}" style="--bc:var(--b-${x.bag})">${esc(x.cat)}${asks(x.bag,x.cat)?' 💬':''}<small>${esc(bagName(x.bag))}</small></button>`}
+function drawFreq(){const exp=mode==='expense',show=exp&&!cat;$('freqBox').hidden=!show;$('padTools').hidden=!show;document.querySelector('.entrywrap').classList.toggle('compacto',exp);const g=$('freq');let h='',dim=false;
+if(show){const bar=(t,ed,pg)=>`<div class="rtb"><button type="button" data-rback="1">‹ Atrás</button><b>${t}</b>${ed?'<button type="button" data-favedit="1">✎</button>':''}${pg}</div>`,pager=n=>{const t=Math.max(1,Math.ceil(n/6));rpg=Math.min(rpg,t-1);return t<2?'':`<span class="rpg"><button type="button" data-rpg="-1" ${rpg?'':'disabled'}>‹</button>${rpg+1}/${t}<button type="button" data-rpg="1" ${rpg<t-1?'':'disabled'}>›</button></span>`};
+if(!rblk)h=RBK.map(([id,ic,n])=>`<button data-rblk="${id}" class="blk" style="--bc:var(--brand2)"><span>${ic}</span> ${n}</button>`).join('');
+else if(rblk==='nin'&&!rgirl)h=`<div class="rtbw">${bar('👧 Niñas','','')}</div>`+[['A','👧','Amelia'],['V','👶','Victoria']].map(([c,ic,n])=>`<button data-rgirl="${c}" class="blk" style="--bc:var(--brand2)"><span>${ic}</span> ${n}</button>`).join('');
+else{dim=true;let l=rblk==='fav'?frequent():blockItems(rblk);if(rblk==='nin')l=l.filter(x=>girlOf(x.cat)===rgirl);const t=rblk==='fav'?'⭐ Favoritos':rblk==='nin'?(rgirl==='A'?'👧 Amelia':'👶 Victoria'):RBK.find(x=>x[0]===rblk)[1]+' '+RBK.find(x=>x[0]===rblk)[2];h=`<div class="rtbw">${bar(t,rblk==='fav',pager(l.length))}</div>`+(l.slice(rpg*6,rpg*6+6).map(freqTile).join('')||'<p class="muted">Aquí aún no hay categorías.</p>')}}
+g.classList.toggle('espera',dim&&!+digits);g.innerHTML=h;drawFavEdit();requestAnimationFrame(fitPad)}
 function fitPad(){const el=$('pad');if(!el)return;const on=page==='entry'&&mode==='expense'&&!cat&&!editFavs&&innerWidth<=760;el.classList.toggle('abajo',on);el.style.minHeight='';if(!on)return;const free=innerHeight-(el.getBoundingClientRect().top+scrollY)-($('mbar').offsetHeight||0)-10;if(free>0)el.style.minHeight=free+'px'}
 addEventListener('resize',fitPad);
 function drawFavEdit(){document.querySelector('.entrywrap').classList.toggle('editando',editFavs);const box=$('favEdit');box.hidden=!editFavs;if(!editFavs)return;const mine=favs.filter(validFav);box.innerHTML=`<h2>Mis botones</h2><p class="muted">Toca para escoger hasta 6, en el orden en que quieres verlos. Los espacios libres se llenan con lo que más usas. Solo se guarda en este celular.</p><p><b>Escogidos: ${mine.length} de 6</b></p>`+B.filter(b=>b.sub.length).map(b=>`<h3>${b.icon} ${esc(b.name)}</h3><div class="favgrid">${b.sub.filter(c=>c!=='Otros').map(c=>{const k=b.id+'|'+c,i=mine.indexOf(k);return`<button data-favtoggle="${esc(k)}" class="${i<0?'':'on'}" style="--bc:var(--b-${b.id})">${i<0?'':(i+1)+'. '}${esc(c)}</button>`}).join('')}</div>`).join('')+`<div class="bar"><button class="mainbtn green" data-favdone="1">Listo</button><button class="soft" data-favclear="1">Quitar todos</button></div>`}
@@ -621,7 +633,7 @@ $('display').innerHTML=esc(money(Number(digits)||0))+'<span class="caret"></span
 $('submits').innerHTML=mode==='expense'&&bag==='ESENCIALES'?essButtons():mode==='expense'?(()=>{const all=catOrder(bag),lim=allCats||all.length<=10?all:all.slice(0,8).concat(all.includes('Otros')?['Otros']:[]);return lim.map(c=>`<button data-sub="${esc(c)}" class="${cat===c?'chosen':''}" ${+digits?'':'disabled'}>${esc(c)}${asks(bag,c)?' 💬':''}</button>`).join('')+(all.length>lim.length?`<button class="more" data-allcats="1">Ver todas (${all.length})</button>`:'')})():inc?SRC.map(c=>`<button data-source="${esc(c)}" class="${cat===c?'chosen':''}" ${+digits?'':'disabled'}>${esc(c)}${asks('INGRESO',c)?' 💬':''}</button>`).join(''):`<button data-loan="1" ${+digits?'':'disabled'}>Registrar préstamo</button>`;if(mode==='loan')drawLoanCount();if(mode==='other')drawOther()}
 $('keypad').innerHTML=['1','2','3','4','5','6','7','8','9','000','0','⌫'].map(k=>`<button data-key="${k}">${k}</button>`).join('');
 function key(k){digits=k==='⌫'?digits.slice(0,-1):(digits+k).replace(/^0+/,'').slice(0,11);drawEntry()}
-function resetEntry(m){mode=m;digits='';bag='';cat='';obag='';if($('loanWhy'))$('loanWhy').value='';grp='';loanBag='EMERGENCIA';pendingRec=null;$('note').value='';$('description').value=''}
+function resetEntry(m){mode=m;digits='';bag='';cat='';rblk='';rgirl='';rpg=0;obag='';if($('loanWhy'))$('loanWhy').value='';grp='';loanBag='EMERGENCIA';pendingRec=null;$('note').value='';$('description').value=''}
 function choose(c){if(!(+digits))return;const scope=mode==='income'?'INGRESO':bag;if(asks(scope,c)){cat=c;drawEntry();$('description').focus();return}record(mode,c,$('description').value)}
 async function record(kind,c,desc){const amt=Number(digits);if(!Number.isSafeInteger(amt)||amt<=0){say('Escribe un monto.');return}desc=String(desc||'').trim();
  if(kind==='other'){if(!obag)return say('Elige la bolsa donde entra el dinero.');if(!desc)return say('Escribe qué es: préstamo externo, reembolso, devolución…');const rr=[{id:uid(),group:uid(),ts:new Date().toISOString(),user,kind:'other_in',bag:obag,sub:'No es ingreso',desc,delta:amt,debtDelta:0,total:amt}];if(add(rr)){undo=rr[0].group;resetEntry('expense');nav('entry');toast()}return}
@@ -664,6 +676,10 @@ if(ds.favdone){editFavs=false;drawEntry();return scrollTo(0,0)}
 if(ds.favclear){favs=[];saveFavs();return drawEntry()}
 if(ds.favtoggle){const k=ds.favtoggle,mine=favs.filter(validFav);if(mine.includes(k))favs=mine.filter(x=>x!==k);else if(mine.length>=6)return say('Máximo 6. Quita uno primero.');else favs=mine.concat(k);saveFavs();return drawEntry()}
 if(ds.gocats)return $('chooseTitle').scrollIntoView({behavior:'smooth',block:'start'});
+if(ds.rblk){rblk=ds.rblk;rgirl='';rpg=0;return drawEntry()}
+if(ds.rgirl){rgirl=ds.rgirl;rpg=0;return drawEntry()}
+if(ds.rpg){rpg=Math.max(0,rpg+Number(ds.rpg));return drawEntry()}
+if(ds.rback){if(rblk==='nin'&&rgirl)rgirl='';else rblk='';rpg=0;return drawEntry()}
 if(ds.freq){if(!+digits)return say('Escribe primero el monto.');const [b,c]=ds.freq.split('|');bag=b;cat='';allCats=false;grp='';choose(c);return drawEntry()}
 if(ds.bag&&!t.classList.contains('limit')){bag=ds.bag;cat='';allCats=false;grp='';return drawEntry()}
 if(ds.allcats){allCats=true;return drawEntry()}if(ds.grp!==undefined&&t.matches('[data-grp]')){grp=ds.grp;return drawEntry()}
@@ -682,7 +698,7 @@ if(ds.additem){const v=vehicles().find(x=>x.id===ds.additem);if(!v)return;const 
 if(ds.delitem){const [vid,ix]=ds.delitem.split('|');const all=vehicles(),v=all.find(x=>x.id===vid);if(!v)return;v.items.splice(+ix,1);cfg.veh=all;saveCfg();return render()}
 if(ds.qalt){qSel=Number(ds.qalt);drawQuick();return focusQuick()}
 if(ds.qmanual){const o=qOpts[0];resetEntry(o&&o.kind!=='expense'?o.kind:'expense');if(o){digits=String(o.amt);$('description').value=o.desc||''}$('qinput').value='';drawQuick();drawEntry();return}
-if(ds.setmode){mode=ds.setmode;obag='';bag='';cat='';allCats=false;grp='';pendingRec=null;$('note').value='';return drawEntry()}
+if(ds.setmode){mode=ds.setmode;rblk='';rgirl='';rpg=0;obag='';bag='';cat='';allCats=false;grp='';pendingRec=null;$('note').value='';return drawEntry()}
 if(ds.loanbag){loanBag=ds.loanbag;return drawEntry()}
 if(ds.key)return key(ds.key);
 if(ds.sub)return choose(ds.sub);
