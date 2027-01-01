@@ -302,7 +302,7 @@ background-image:repeating-radial-gradient(circle at 92% 40%,rgba(255,255,255,.0
 <div id="preview"></div>
 </div></div></section>
 <section id="cal" class="page"><div class="row"><div><h2>📆 Calendario</h2><p class="muted">Lo que viene: arriendo, fechas especiales, SOAT/tecno, pagos fijos y revisión del mes.</p></div><button class="soft" data-page="home">← Inicio</button></div><div id="calPage"></div></section>
-<section id="more" class="page"><div id="recBanner"></div><div id="openBanner"></div><div id="fechasBanner"></div><div id="limitsBanner"></div><div class="panel" id="vehPanel"></div><div class="panel"><h2>Más opciones</h2><div class="morelist">
+<section id="more" class="page"><div id="recBanner"></div><div id="openBanner"></div><div id="fechasBanner"></div><div id="limitsBanner"></div><div class="panel" id="vehPanel"></div><div class="panel"><h2>Más opciones</h2><p class="muted" id="verTxt" style="margin:0 0 6px"></p><div class="morelist">
 <button data-page="cal" class="newonly">Calendario<small>Lo que viene en 30, 60 o 90 días</small></button>
 <button data-page="coach">Coach<small>Alertas y consejos del mes</small></button>
 <button data-page="report">Informe<small>Gráficas y resumen por mes</small></button>
@@ -804,4 +804,9 @@ $('pinForm').addEventListener('submit',e=>{e.preventDefault();const p=$('pinInpu
 function ap(){pan().forEach(p=>{const f=p.firstElementChild;if(!f||!/^H[1-4]$/.test(f.tagName)&&!f.classList.contains('ph'))return;p.classList.add('fold');p.classList.toggle('open',OPEN.has(key(p)))})}
 document.addEventListener('click',e=>{const t=e.target,p=t.closest&&t.closest('#budgets .panel,#config .panel');if(!p||!p.classList.contains('fold')||!p.firstElementChild.contains(t)||t.closest('button,input,select,a,label,textarea'))return;const k=key(p);if(OPEN.has(k))OPEN.delete(k);else OPEN.add(k);ap()});
 const mo=new MutationObserver(ap);['budgets','config'].forEach(id=>{const el=document.getElementById(id);if(el)mo.observe(el,{childList:true,subtree:true})});ap()})();
+
+(function(){const APP_VERSION='2027-01-01-r1';window.APP_VERSION=APP_VERSION;const vt=document.getElementById('verTxt');if(vt)vt.textContent='Versión de la app: '+APP_VERSION;
+function bar(){if(document.getElementById('newVerBar'))return;const d=document.createElement('div');d.id='newVerBar';d.style.cssText='position:fixed;left:8px;right:8px;top:8px;z-index:99999;background:#14302A;color:#fff;border-radius:14px;padding:10px 12px;display:flex;gap:10px;align-items:center;justify-content:space-between;font:600 14px system-ui;box-shadow:0 4px 16px rgba(0,0,0,.3)';d.innerHTML='<span>🆕 Hay una versión nueva de la app</span><button style="background:#fff;color:#14302A;border:0;border-radius:10px;padding:8px 12px;font-weight:800">Actualizar</button>';d.querySelector('button').onclick=async()=>{try{const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.unregister()));const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.replace(location.pathname+'?v='+Date.now())};document.body.appendChild(d)}
+async function chk(){try{if(!/^https?:/.test(location.protocol))return;const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(j&&j.v&&j.v!==APP_VERSION)bar()}catch(e){}}
+chk();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});setInterval(chk,5*60*1000)})();
 </script></body></html>
